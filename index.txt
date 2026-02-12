@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>トラットリア・ベッラルーナ — 来店人数入力</title>
+  <style>
+    body {
+      font-family: '游ゴシック', 'Yu Gothic', sans-serif;
+      background:#f9f4ef;
+      padding:30px;
+    }
+
+    .card {
+      background:#fff;
+      border:1px solid #ddd;
+      border-radius:12px;
+      max-width:600px;
+      margin:40px auto;
+      padding:30px 40px;
+      box-shadow:0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      color:#7c3e2e;
+      text-align:center;
+      margin-bottom:8px;
+    }
+
+    p {
+      text-align:center;
+      margin-top:0;
+      color:#5b3a32;
+    }
+
+    /* ✅ 人数手動コントロール（これだけ残す） */
+    .guest-control {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 30px 0;
+    }
+
+    .guest-control button {
+      width: 50px;
+      height: 50px;
+      font-size: 24px;
+      font-weight: bold;
+      border-radius: 10px;
+      border: 2px solid #7c3e2e;
+      background: white;
+      color: #7c3e2e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guest-control button:hover {
+      background: #7c3e2e;
+      color: white;
+    }
+
+    .guest-control input {
+      width: 80px;
+      height: 50px;
+      font-size: 22px;
+      text-align: center;
+      border-radius: 10px;
+      border: 2px solid #7c3e2e;
+    }
+
+    /* ✅ 中の▲▼ボタンを消す */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .actions {
+      text-align:center;
+      margin-top:30px;
+    }
+
+    button.submit-btn {
+      background:#7c3e2e;
+      color:#fff;
+      padding:14px 30px;
+      font-size:1.1em;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+    }
+
+    button.submit-btn:hover {
+      background:#5e2f22;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>トラットリア・ベッラルーナ</h1>
+    <p>ご来店人数を選択してください（1〜6名）</p>
+
+    <form id="welcomeForm">
+
+      <!-- ✅ 数字入力 ＋－操作のみ -->
+      <div class="guest-control">
+        <button type="button" id="minusBtn">－</button>
+        <input type="number" id="guestInput" min="1" max="6" value="1">
+        <button type="button" id="plusBtn">＋</button>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="submit-btn">次へ進む</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+  let selectedCount = 1;
+  const input = document.getElementById('guestInput');
+
+  // ＋ボタン
+  document.getElementById('plusBtn').onclick = () => {
+    if (selectedCount < 6) selectedCount++;
+    input.value = selectedCount;
+  };
+
+  // －ボタン
+  document.getElementById('minusBtn').onclick = () => {
+    if (selectedCount > 1) selectedCount--;
+    input.value = selectedCount;
+  };
+
+  // 手入力対応
+  input.addEventListener('input', () => {
+    let val = parseInt(input.value) || 1;
+    if (val < 1) val = 1;
+    if (val > 6) val = 6;
+    selectedCount = val;
+    input.value = val;
+  });
+
+  // 送信処理
+  document.getElementById('welcomeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    localStorage.setItem('guestCount', selectedCount);
+    window.location.href = 'summary.html';
+  });
+</script>
+
+</body>
+</html>

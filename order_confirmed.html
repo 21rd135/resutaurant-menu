@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>注文確定</title>
+  <style>
+    body {
+      font-family: '游ゴシック', 'Yu Gothic', sans-serif;
+      background-color: #f9f4ef;
+      color: #333;
+      padding: 30px;
+      margin: 0;
+      text-align: center;
+    }
+    h1 {
+      color: #7c3e2e;
+      font-size: 2.4em;
+      margin-top: 100px;
+    }
+    .button-area {
+      margin-top: 50px;
+    }
+    button {
+      background-color: #7c3e2e;
+      color: #fff;
+      padding: 14px 28px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #5e2f22;
+    }
+  </style>
+</head>
+<body>
+  <h1>注文が確定しました。</h1>
+
+  <div class="button-area">
+    <button onclick="location.href='index.html'">最初に戻る</button>
+  </div>
+
+  <script>
+    // 注文確定後はメニュー進行状況をリセット
+    localStorage.removeItem('menuStarted');
+    localStorage.removeItem('currentGuestIndex');
+  </script>
+</body>
+</html>

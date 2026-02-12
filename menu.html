@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>レストランメニュー</title>
+
+<style>
+body {
+  font-family:"Hiragino Kaku Gothic ProN", Meiryo,sans-serif;
+  background-color:#f9f5f0;
+  color:#333;
+  margin:0;
+  padding:0;
+}
+
+h1 {
+  text-align:center;
+  background-color:#8b0000;
+  color:white;
+  margin:0;
+  padding:20px 0;
+  font-size:28px;
+}
+
+.input-section {
+  text-align:center;
+  padding:15px;
+  background:white;
+}
+
+input[type="text"] {
+  width:60px;
+  padding:6px;
+  font-size:18px;
+  text-align:center;
+}
+
+button {
+  padding:10px 18px;
+  font-size:16px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background-color:#8b0000;
+  color:white;
+}
+
+button:hover { background-color:#a52a2a; }
+
+.page-wrapper { height:calc(100vh - 130px); }
+
+.fixed-panel {
+  width:100%;
+  background:#f9f5f0;
+  padding:30px;
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+  box-sizing:border-box;
+}
+
+#result {
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  min-height:150px;
+  font-size:18px;
+  line-height:1.7;
+}
+
+.qty-btn {
+  margin-left:8px;
+  padding:4px 10px;
+  font-size:16px;
+  background:#555;
+}
+
+#confirmDialog {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+
+#confirmBox {
+  background:white;
+  padding:40px;
+  border-radius:10px;
+  width:480px;
+}
+
+#confirmBox p,
+#confirmBox pre,
+#confirmBox button {
+  font-size:18px;
+}
+
+.back-btn { background:#555; }
+.back-btn:hover { background:#777; }
+.back-btn, #orderButton, #confirmYes, #confirmNo {
+  font-size:16px;
+  padding:10px 18px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<h1>メニュー選択</h1>
+
+<div class="input-section">
+  メニュー番号入力：
+  <input type="text" id="menuNumber" maxlength="2">
+  <button onclick="goToMenuPage()">詳細ページへ</button>
+</div>
+
+<div class="page-wrapper">
+  <div class="fixed-panel">
+
+    <button class="back-btn" onclick="location.href='summary.html'">← 前のページへ戻る</button>
+
+    <div id="result">ここに選択結果が表示されます</div>
+    <button id="orderButton">注文確定</button>
+  </div>
+</div>
+
+<div id="confirmDialog">
+  <div id="confirmBox">
+    <p style="font-weight:bold;">注文を確定します。よろしいですか？</p>
+    <pre id="confirmText"></pre>
+    <button id="confirmYes">はい</button>
+    <button id="confirmNo">いいえ</button>
+  </div>
+</div>
+
+<script>
+let orderList = JSON.parse(localStorage.getItem('orderList') || '[]');
+// ✅ qty が無い古いデータにも強制的に qty=1 を付与する
+orderList = orderList.map(item => {
+  if (!item.qty || typeof item.qty !== "number") {
+    item.qty = 1;
+  }
+  return item;
+});
+
+localStorage.setItem("orderList", JSON.stringify(orderList));
+
+
+function goToMenuPage() {
+  const num = document.getElementById("menuNumber").value.trim();
+  if(!num.match(/^\d{2}$/)){
+    alert("有効な番号を入力してください（例:01）");
+    return;
+  }
+  window.location.href = `menu${num}.html`;
+}
+
+function changeQty(index, delta){
+  orderList[index].qty += delta;
+  if(orderList[index].qty <= 0){
+    orderList.splice(index,1);
+  }
+  localStorage.setItem("orderList",JSON.stringify(orderList));
+  renderResult();
+}
+
+function renderResult(){
+
+  let total = 0;
+  orderList.forEach(i => total += i.price * i.qty);
+
+  const budget = Number(localStorage.getItem("totalBudget") || 0);
+  const guests = JSON.parse(localStorage.getItem("guests") || "[]");
+
+  let warnings = [];
+
+  orderList.forEach(item=>{
+    if(item.allergen && item.allergen !== "なし"){
+      const menuAllergens = item.allergen.split(",").map(x=>x.trim());
+      guests.forEach((g, idx)=>{
+        if(Array.isArray(g.allergies)){
+          const matched = menuAllergens.filter(a => g.allergies.includes(a));
+          if(matched.length){
+            warnings.push(`⚠ ${item.name}（${matched.join("、")}：${idx+1}人目）`);
+          }
+        }
+      });
+    }
+  });
+
+  const result = document.getElementById("result");
+
+  if(orderList.length === 0){
+    result.innerHTML = `
+      <b>【選択内容】</b><br>
+      注文がありません。<br><br>
+      ✅ 設定予算：${budget}円<br>
+      ✅ 合計金額：0円<br><br>
+      ✅ アレルギー食材はありません
+    `;
+    return;
+  }
+
+  let warningText = warnings.length ? warnings.join("<br>") : "✅ アレルギー食材はありません";
+  if(total > budget){
+    warningText += "<br>⚠ 予算がオーバーしています。";
+  }
+
+  result.innerHTML = `
+  <b>【選択メニュー】</b><br>
+  ${orderList.map((i,idx)=>`
+  ${i.name} × ${i.qty}　
+  ${i.price * i.qty}円
+  <button class="qty-btn" onclick="changeQty(${idx},-1)">－</button>
+  <button class="qty-btn" onclick="changeQty(${idx},1)">＋</button>
+`).join("<br>")}
+
+
+
+
+  <br><br>
+  ✅ 設定予算：${budget}円<br>
+  ✅ 合計金額：${total}円
+  <br><br>
+  ${warningText}
+  `;
+}
+
+renderResult();
+
+document.getElementById("orderButton").onclick = ()=>{
+  if(orderList.length === 0){
+    alert("注文がありません");
+    return;
+  }
+
+  const budget = Number(localStorage.getItem("totalBudget") || 0);
+  let total = orderList.reduce((s,i)=>s+i.price*i.qty,0);
+
+  let txt = "【選択メニュー】\n";
+  orderList.forEach(i=> txt += `${i.name} ×${i.qty}\n`);
+  txt += `\n設定予算：${budget}円`;
+  txt += `\n合計金額：${total}円\n`;
+
+  if(total > budget) txt += "\n⚠ 予算がオーバーしています。";
+
+  document.getElementById("confirmText").textContent = txt;
+  document.getElementById("confirmDialog").style.display="flex";
+};
+
+document.getElementById("confirmYes").onclick = ()=>{
+  localStorage.removeItem("orderList");
+  orderList = [];
+  renderResult();
+  window.location.href="order_confirmed.html";
+};
+
+document.getElementById("confirmNo").onclick = ()=>{
+  document.getElementById("confirmDialog").style.display="none";
+};
+
+</script>
+
+</body>
+</html>

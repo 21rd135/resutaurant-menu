@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>お客様情報一覧入力</title>
+  <style>
+    body {
+      font-family: '游ゴシック', 'Yu Gothic', sans-serif;
+      background: #f9f4ef;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #7c3e2e;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #f1e0d6;
+    }
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background: #7c3e2e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #5e2f22;
+    }
+
+/* ---------- 追加：選択肢の色分け ---------- */
+.colored-select {
+  color: black;
+  font-weight: bold;
+}
+.colored-select.blue {
+  color: #007bff; /* 青字 */
+}
+
+    /* ---------- 追加：戻るボタン ---------- */
+    #backButton {
+      background-color: #555;
+      color: #fff;
+      margin-top: 10px;
+    }
+    #backButton:hover {
+      background-color: #333;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>お客様情報一覧入力</h1>
+  <form id="summaryForm">
+    <table id="guestTable">
+      <thead>
+        <tr>
+          <th>お客様</th>
+          <th>自動車運転</th>
+          <th>乳幼児</th>
+          <th>アレルギー</th>
+          <!-- 予算設定列を削除 -->
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+
+ <!-- ▼合計予算設定欄を追加 -->
+    <div class="budget-section">
+      <label for="totalBudget">合計予算設定（円）:</label>
+      <input type="number" id="totalBudget" name="totalBudget" min="0" placeholder="例：5000">
+    </div>
+    <button type="submit">次へ進む</button>
+  </form>
+
+<!-- 🔙 戻るボタンをフォーム外に配置 -->
+  <button type="button" id="backButton">戻る</button>
+
+  <script>
+    const guestCount = parseInt(localStorage.getItem('guestCount'), 10) || 1;
+    const tbody = document.querySelector('#guestTable tbody');
+
+    // 入力欄を人数分生成
+    for (let i = 0; i < guestCount; i++) {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${i + 1}人目</td>
+        <td><select name="drive_${i}"><option>いいえ</option><option>はい</option></select></td>
+        <td><select name="baby_${i}"><option>いいえ</option><option>はい</option></select></td>
+        <td><select name="allergy_${i}"><option value="なし">なし</option><option value="あり">あり</option></select></td>
+      `;
+      tbody.appendChild(row);
+// ▼ 選択肢の色分け（はい・あり→青、それ以外→黒）
+row.querySelectorAll('select').forEach(select => {
+  select.classList.add('colored-select');
+  const updateColor = () => {
+    const val = select.value;
+    if (val === "はい" || val === "あり") {
+      select.classList.add('blue');
+    } else {
+      select.classList.remove('blue');
+    }
+  };
+  select.addEventListener('change', updateColor);
+  updateColor(); // 初期表示時にも反映
+});
+
+    }
+
+    document.getElementById('summaryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const guests = [];
+      const needInputIndexes = [];
+
+      for (let i = 0; i < guestCount; i++) {
+        const guest = {
+          drive: document.querySelector(`[name="drive_${i}"]`).value,
+          baby: document.querySelector(`[name="baby_${i}"]`).value,
+          allergy: document.querySelector(`[name="allergy_${i}"]`).value,
+          allergyList: [],
+          skipInput: false
+        };
+
+        // 条件に応じたアレルゲンを自動追加
+        if (guest.drive === "はい") {
+          guest.allergyList.push("アルコール");
+        }
+        if (guest.baby === "はい") {
+          guest.allergyList.push("はちみつ");
+        }
+
+        // 「アレルギーなし」なら入力スキップ
+        guest.skipInput = (guest.allergy === "なし");
+
+        guests.push(guest);
+        if (!guest.skipInput) {
+          needInputIndexes.push(i);
+        }
+      }
+
+      localStorage.setItem('guests', JSON.stringify(guests));
+      localStorage.setItem('needInputIndexes', JSON.stringify(needInputIndexes));
+
+      if (needInputIndexes.length > 0) {
+        localStorage.setItem('currentInputIndex', needInputIndexes[0]);
+        window.location.href = 'input.html';
+      } else {
+        window.location.href = 'menu.html';
+      }
+
+// 追加：合計予算を保存
+const totalBudget = parseInt(document.getElementById('totalBudget').value, 10) || 0;
+localStorage.setItem('totalBudget', totalBudget);
+
+
+    });
+
+   // 🔙 戻るボタン動作
+    document.getElementById('backButton').addEventListener('click', () => {
+      window.location.href = 'index.html'; // 必要に応じて変更
+    });
+
+  </script>
+</body>
+</html>

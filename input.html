@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>詳細条件入力</title>
+ <style>
+  body {
+    font-family:'游ゴシック','Yu Gothic',sans-serif;
+    background:#f9f4ef;
+    padding:15px;
+  }
+
+  h1 {
+    text-align:center;
+    color:#7c3e2e;
+    margin: 10px 0;
+    font-size: 1.3em;
+  }
+
+  form {
+    background:#fff;
+    padding:12px;
+    border-radius:10px;
+    max-width:1000px;
+    margin:auto;
+  }
+
+  p {
+    margin: 6px 0 10px;
+    font-size: 0.95em;
+  }
+
+  /* ✅ アレルゲン：横9列固定・コンパクト化 */
+  .allergy-options {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr); /* ★9列 */
+    gap: 8px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .allergy-options label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f9f4ef;
+    padding: 4px 2px;
+    border-radius: 6px;
+    font-size: 0.75em;
+  }
+
+  .allergy-options img {
+    width: 32px;   /* ✅ 画像サイズを縮小 */
+    height: 32px;
+    margin-bottom: 2px;
+  }
+
+  .allergy-options input {
+    margin-top: 2px;
+    transform: scale(0.9);
+  }
+
+  button {
+    background:#7c3e2e;
+    color:#fff;
+    padding:10px 22px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size: 0.95em;
+  }
+
+  button:hover {
+    background:#5e2f22;
+  }
+
+  .button-area {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 12px;
+  }
+
+  .back-button {
+    background: #bbb;
+  }
+
+  .back-button:hover {
+    background: #999;
+  }
+</style>
+</head>
+
+<body>
+
+  <h1 id="formTitle">詳細条件入力</h1>
+
+  <form id="guestForm">
+    <p>アレルギー情報（複数選択可）</p>
+
+    <div class="allergy-options">
+      <label><img src="images-1/ebi.png"><input type="checkbox" name="allergy" value="えび">えび</label>
+      <label><img src="images-1/kani.png"><input type="checkbox" name="allergy" value="かに">かに</label>
+      <label><img src="images-1/kurumi.png"><input type="checkbox" name="allergy" value="くるみ">くるみ</label>
+      <label><img src="images-1/komugi.png"><input type="checkbox" name="allergy" value="小麦">小麦</label>
+      <label><img src="images-1/soba.png"><input type="checkbox" name="allergy" value="そば">そば</label>
+      <label><img src="images-1/tamago.png"><input type="checkbox" name="allergy" value="卵">卵</label>
+      <label><img src="images-1/nyuu.png"><input type="checkbox" name="allergy" value="乳">乳</label>
+      <label><img src="images-1/a-mondo.png"><input type="checkbox" name="allergy" value="アーモンド">アーモンド</label>
+      <label><img src="images-1/awabi.png"><input type="checkbox" name="allergy" value="あわび">あわび</label>
+
+      <label><img src="images-1/ika.png"><input type="checkbox" name="allergy" value="いか">いか</label>
+      <label><img src="images-1/ikura.png"><input type="checkbox" name="allergy" value="いくら">いくら</label>
+      <label><img src="images-1/orange.png"><input type="checkbox" name="allergy" value="オレンジ">オレンジ</label>
+      <label><img src="images-1/kasyu-nattu.png"><input type="checkbox" name="allergy" value="カシューナッツ">カシューナッツ</label>
+      <label><img src="images-1/kiuifruit.png"><input type="checkbox" name="allergy" value="キウイフルーツ">キウイ</label>
+      <label><img src="images-1/gyuuniku.png"><input type="checkbox" name="allergy" value="牛肉">牛肉</label>
+      <label><img src="images-1/goma.png"><input type="checkbox" name="allergy" value="ごま">ごま</label>
+      <label><img src="images-1/sake.png"><input type="checkbox" name="allergy" value="さけ">さけ</label>
+      <label><img src="images-1/saba.png"><input type="checkbox" name="allergy" value="さば">さば</label>
+
+      <label><img src="images-1/soy.png"><input type="checkbox" name="allergy" value="大豆">大豆</label>
+      <label><img src="images-1/toriniku.png"><input type="checkbox" name="allergy" value="鶏肉">鶏肉</label>
+      <label><img src="images-1/butaniku.png"><input type="checkbox" name="allergy" value="豚肉">豚肉</label>
+      <label><img src="images-1/makadamia.png"><input type="checkbox" name="allergy" value="マカダミアナッツ">マカダミア</label>
+      <label><img src="images-1/momo.png"><input type="checkbox" name="allergy" value="もも">もも</label>
+      <label><img src="images-1/yamaimo.png"><input type="checkbox" name="allergy" value="やまいも">やまいも</label>
+      <label><img src="images-1/ringo.png"><input type="checkbox" name="allergy" value="りんご">りんご</label>
+      <label><img src="images-1/zeratin.png"><input type="checkbox" name="allergy" value="ゼラチン">ゼラチン</label>
+    </div>
+
+    <div class="button-area">
+      <button type="submit">次へ</button>
+      <button type="button" class="back-button" id="backButton">戻る</button>
+    </div>
+  </form>
+
+<script>
+  const guests = JSON.parse(localStorage.getItem('guests')) || [];
+  const needInputIndexes = JSON.parse(localStorage.getItem('needInputIndexes')) || [];
+  let currentIndex = parseInt(localStorage.getItem('currentInputIndex'), 10);
+
+  if (!needInputIndexes.length || isNaN(currentIndex)) {
+    window.location.href = "menu.html";
+  }
+
+  document.getElementById("formTitle").textContent =
+    `${currentIndex + 1}人目のお客様詳細入力`;
+
+  document.getElementById("guestForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const allergies = Array.from(document.querySelectorAll('input[name="allergy"]:checked')).map(el => el.value);
+
+    guests[currentIndex] = {
+      ...guests[currentIndex],
+      allergies
+    };
+    localStorage.setItem("guests", JSON.stringify(guests));
+
+    const currentPos = needInputIndexes.indexOf(currentIndex);
+    const nextIndex = needInputIndexes[currentPos + 1];
+
+    if (nextIndex !== undefined) {
+      localStorage.setItem("currentInputIndex", nextIndex);
+      window.location.href = "input.html";
+    } else {
+      window.location.href = "menu.html";
+    }
+  });
+
+  document.getElementById("backButton").addEventListener("click", () => {
+    const currentPos = needInputIndexes.indexOf(currentIndex);
+    const prevIndex = needInputIndexes[currentPos - 1];
+
+    if (prevIndex !== undefined) {
+      localStorage.setItem("currentInputIndex", prevIndex);
+      window.location.href = "input.html";
+    } else {
+      window.location.href = "summary.html";
+    }
+  });
+</script>
+
+</body>
+</html>

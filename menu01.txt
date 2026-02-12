@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Menu Detail</title>
+
+<style>
+body {
+  font-family: 'Yu Gothic', sans-serif;
+  background: #f9f4ef;
+  margin: 0;
+  padding: 20px;
+}
+h1 { text-align: center; color: #7c3e2e; }
+
+.menu-detail {
+  max-width: 720px;
+  margin: auto;
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.top-flex {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.menu-detail img {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.menu-info {
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; 
+  gap: 4px;   
+  max-width: 420px;
+　overflow: hidden;  
+}
+
+/* ▼ 追加：アレルゲン表専用スクロール領域 */
+.allergen-wrap {
+  flex: 1;                    /* 残り高さを使う */
+  overflow-y: auto;           /* はみ出したら縦スクロール */
+}
+
+.menu-info p {
+  margin: 2px 0;   /* ← 上下の余白を詰める */
+}
+
+.btn {
+  display: block;
+  margin: 16px auto;
+  padding: 10px 20px;
+  background: #7c3e2e;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.allergen-table {
+  width: 100%;          /* 横いっぱい使う */
+  font-size: 9px;    
+  border-collapse: collapse;
+}
+.allergen-table td {
+  border: 1px solid #ccc;
+  text-align: center;
+  padding: 2px;
+  min-width: 40px;   
+}
+.cell-none { background:#888; color:white; }
+.cell-have { background:#ddd; }
+.cell-hit  { background:#007bff; color:white; }
+
+.allergy-warning {
+  background: #007bff;
+  color: white;
+  font-size: 10px;
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  display: inline-block;
+  font-weight: bold;
+}
+
+#langTabs {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+}
+#langTabs button {
+  flex: 1;
+  padding: 12px;
+  background: #222;
+  color: white;
+  border: none;
+}
+#langTabs button.active {
+  background: #7c3e2e;
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="pageTitle"></h1>
+
+<div class="menu-detail">
+  <h2 id="menuTitle"></h2>
+
+  <div class="top-flex">
+    <img src="images-2/caprese.jpg">
+
+    <div class="menu-info">
+  <p id="priceText"></p>
+  <p id="kcalText"></p>
+
+  <!-- ▼ 追加：アレルゲン専用エリア -->
+  <div class="allergen-wrap">
+    <div id="allergenArea"></div>
+  </div>
+</div>
+
+  </div>
+
+  <!-- ▼ 注文ボタン -->
+<button class="btn" id="orderBtn" onclick="orderItem()"></button>
+</div>
+
+<!-- ▼ 戻るボタン -->
+<button class="btn" id="backBtn" onclick="history.back()"></button>
+
+
+<!-- 言語タブ -->
+<div id="langTabs">
+  <button data-lang="ja">日本語</button>
+  <button data-lang="en">English</button>
+  <button data-lang="zh">中文</button>
+  <button data-lang="ko">한국어</button>
+</div>
+
+<script>
+/* ===== メニュー情報 ===== */
+const menu = {
+  num: "01",
+  name: {
+    ja: "カプレーゼ",
+    en: "Caprese",
+    zh: "卡普雷塞",
+    ko: "카프레제"
+  },
+  price: 800,
+  kcal: 300,
+  allergens: ["乳"]
+};
+
+const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+
+/* ===== 全アレルゲン一覧 ===== */
+const ALL_ALLERGENS = [
+  "えび","かに","くるみ","小麦","そば",
+  "卵","乳","アーモンド","あわび","いか",
+  "いくら","オレンジ","カシューナッツ","キウイフルーツ","牛肉",
+  "ごま","さけ","さば","大豆","鶏肉",
+  "豚肉","マカダミアナッツ","もも","やまいも","りんご","ゼラチン"
+];
+
+/* ===== アレルゲン翻訳 ===== */
+const allergenNames = {
+  "えび": { ja:"えび", en:"Shrimp", zh:"虾", ko:"새우" },
+  "かに": { ja:"かに", en:"Crab", zh:"蟹", ko:"게" },
+  "くるみ": { ja:"くるみ", en:"Walnut", zh:"核桃", ko:"호두" },
+  "小麦": { ja:"小麦", en:"Wheat", zh:"小麦", ko:"밀" },
+  "そば": { ja:"そば", en:"Buckwheat", zh:"荞麦", ko:"메밀" },
+  "卵": { ja:"卵", en:"Egg", zh:"鸡蛋", ko:"달걀" },
+  "乳": { ja:"乳", en:"Milk", zh:"乳制品", ko:"우유" },
+  "落花生": { ja:"落花生", en:"Peanut", zh:"花生", ko:"땅콩" },
+  "アーモンド": { ja:"アーモンド", en:"Almond", zh:"杏仁", ko:"아몬드" },
+  "あわび": { ja:"あわび", en:"Abalone", zh:"鲍鱼", ko:"전복" },
+  "いか": { ja:"いか", en:"Squid", zh:"鱿鱼", ko:"오징어" },
+  "いくら": { ja:"いくら", en:"Salmon Roe", zh:"鱼子", ko:"연어알" },
+  "オレンジ": { ja:"オレンジ", en:"Orange", zh:"橙子", ko:"오렌지" },
+  "カシューナッツ": { ja:"カシューナッツ", en:"Cashew", zh:"腰果", ko:"캐슈넛" },
+  "キウイフルーツ": { ja:"キウイ", en:"Kiwi", zh:"猕猴桃", ko:"키위" },
+  "牛肉": { ja:"牛肉", en:"Beef", zh:"牛肉", ko:"소고기" },
+  "ごま": { ja:"ごま", en:"Sesame", zh:"芝麻", ko:"참깨" },
+  "さけ": { ja:"さけ", en:"Salmon", zh:"三文鱼", ko:"연어" },
+  "さば": { ja:"さば", en:"Mackerel", zh:"鲭鱼", ko:"고등어" },
+  "大豆": { ja:"大豆", en:"Soy", zh:"大豆", ko:"대두" },
+  "鶏肉": { ja:"鶏肉", en:"Chicken", zh:"鸡肉", ko:"닭고기" },
+  "豚肉": { ja:"豚肉", en:"Pork", zh:"猪肉", ko:"돼지고기" },
+  "マカダミアナッツ": { ja:"マカダミア", en:"Macadamia", zh:"澳洲坚果", ko:"마카다미아" },
+  "もも": { ja:"もも", en:"Peach", zh:"桃", ko:"복숭아" },
+  "やまいも": { ja:"やまいも", en:"Yam", zh:"山药", ko:"마" },
+  "りんご": { ja:"りんご", en:"Apple", zh:"苹果", ko:"사과" },
+  "ゼラチン": { ja:"ゼラチン", en:"Gelatin", zh:"明胶", ko:"젤라틴" }
+};
+
+
+/* ===== UI翻訳 ===== */
+const i18n = {
+  ja:{
+    title:"メニュー詳細",
+    order:"このメニューを注文",
+    back:"戻る",
+    price:"価格",
+    kcal:"カロリー",
+    warn:"※ 食物アレルギー注意"
+  },
+  en:{
+    title:"Menu Detail",
+    order:"Order this item",
+    back:"Back",
+    price:"Price",
+    kcal:"Calories",
+    warn:"⚠ Allergy warning"
+  },
+  zh:{
+    title:"菜单详情",
+    order:"点此菜品",
+    back:"返回",
+    price:"价格",
+    kcal:"热量",
+    warn:"⚠ 过敏警告"
+  },
+  ko:{
+    title:"메뉴 상세",
+    order:"이 메뉴 주문",
+    back:"뒤로",
+    price:"가격",
+    kcal:"칼로리",
+    warn:"⚠ 알레르기 주의"
+  }
+};
+
+function render(lang){
+  const t = i18n[lang];
+
+  document.getElementById("pageTitle").textContent = t.title;
+  document.getElementById("menuTitle").textContent =
+  `${menu.num}: ${menu.name[lang] ?? menu.name.ja}`;
+  document.getElementById("priceText").textContent = `${t.price}: ¥${menu.price}`;
+  document.getElementById("kcalText").textContent = `${t.kcal}: ${menu.kcal} kcal`;
+  document.getElementById("orderBtn").textContent = t.order;
+  document.getElementById("backBtn").textContent = t.back;
+
+  let table = "<table class='allergen-table'><tr>";
+
+let hasHit = false;   // ★ 追加：警告表示用
+
+ALL_ALLERGENS.forEach((a, i) => {
+  if (i > 0 && i % 8 === 0) table += "</tr><tr>";
+
+  let cls = "cell-none";
+
+  if (menu.allergens.includes(a)) {
+    const hit = guests.some(g => g.allergies?.includes(a));
+    if (hit) hasHit = true;
+    cls = hit ? "cell-hit" : "cell-have";
+  }
+
+  const label =
+    allergenNames[a]?.[lang] ?? a;
+
+  table += `<td class="${cls}">${label}</td>`;
+});
+
+
+table += "</tr></table>";
+
+
+const warning = hasHit
+  ? `<div class="allergy-warning">${t.warn}</div>`
+  : "";
+
+document.getElementById("allergenArea").innerHTML =
+  table + warning;
+}
+
+document.querySelectorAll("#langTabs button").forEach(btn=>{
+  btn.onclick = ()=>{
+    const lang = btn.dataset.lang;
+    localStorage.setItem("lang", lang);
+    render(lang);
+    document.querySelectorAll("#langTabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+  };
+});
+
+const initLang = localStorage.getItem("lang") || "ja";
+render(initLang);
+
+/* ===== ▼ 注文処理（menu02準拠） ===== */
+function orderItem() {
+  let orderList = JSON.parse(localStorage.getItem('orderList') || '[]');
+
+  const orderData = {
+    num: menu.num,
+    name: menu.name.ja,   // menu01 は多言語なので ja を保存
+    price: menu.price,
+    allergen: menu.allergens.join(",")
+  };
+
+  orderList.push(orderData);
+  localStorage.setItem('orderList', JSON.stringify(orderList));
+
+  // menu02 と同じ遷移
+  window.location.href = 'menu.html';
+}
+/* ===== ▲ ここまで追加 ===== */
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>メニュー詳細 02 ラザニア</title>
+
+  <style>
+    body {
+      font-family: 'Yu Gothic', sans-serif;
+      background: #f9f4ef;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 { text-align: center; color: #7c3e2e; }
+
+    .menu-detail {
+      max-width: 720px;
+      margin: auto;
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    /* ✅ 写真＋アレルゲン 横並び */
+    .top-flex {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .menu-detail img {
+  width: 180px;       /* 横幅 */
+  height: 180px;      /* 高さ：同じ値＝1:1 */
+  object-fit: cover;  /* トリミングして正方形に収める */
+  border-radius: 8px;
+}
+
+
+    .menu-info {
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    /* ✅ ボタン中央寄せ */
+    .btn {
+      display: block;
+      margin: 16px auto;
+      padding: 10px 20px;
+      background: #7c3e2e;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    /* ✅ アレルゲン表（超圧縮） */
+    .allergen-table {
+      width: 220px;
+      border-collapse: collapse;
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .allergen-table td {
+      border: 1px solid #ccc;
+      text-align: center;
+      padding: 1px;
+      width: 20%;
+      white-space: nowrap;
+    }
+
+    .cell-none { background:#888; color:white; }
+    .cell-have { background:#ddd; color:black; }
+    .cell-hit  { background:#007bff; color:white; }
+
+    .allergy-warning {
+      background: #007bff;
+      color: white;
+      font-size: 10px;
+      margin-top: 4px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      font-weight: bold;
+    }
+
+    .menu-detail h2 {
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>メニュー詳細</h1>
+
+<div class="menu-detail">
+  <h2>02: ラザニア</h2>
+
+  <!-- ✅ 写真＋アレルゲン 横並び -->
+  <div class="top-flex">
+    <img src="images-2/lasagna.jpg" alt="ラザニア">
+
+    <div class="menu-info">
+      <p>価格: 1200円</p>
+      <p>カロリー: 800kcal</p>
+
+      <!-- ✅ アレルゲン表 -->
+      <div id="allergenArea"></div>
+    </div>
+  </div>
+
+  <!-- ✅ 注文ボタン -->
+  <button class="btn" onclick="orderItem()">このメニューを注文</button>
+</div>
+
+<!-- ✅ 戻るボタン -->
+<button class="btn" onclick="history.back()">戻る</button>
+
+<script>
+/* ✅ アレルゲン一覧（統一） */
+const ALL_ALLERGENS = [
+ "えび","かに","くるみ","小麦","そば",
+ "卵","乳","アーモンド","あわび","いか",
+ "いくら","オレンジ","カシューナッツ","キウイフルーツ","牛肉",
+ "ごま","さけ","さば","大豆","鶏肉",
+ "豚肉","マカダミアナッツ","もも","やまいも","りんご","ゼラチン"
+];
+
+/* ✅ メニュー情報 */
+const menu = {
+  num: '02',
+  name: 'ラザニア',
+  price: 1200,
+  kcal: 800,
+  allergens: ["乳","小麦","卵","牛肉"]
+};
+
+/* ✅ ゲスト情報 */
+const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+
+/* ✅ アレルゲン表生成 */
+let table = "<table class='allergen-table'><tr>";
+let hasHit = false;
+
+ALL_ALLERGENS.forEach((a,i)=>{
+  if(i>0 && i%5===0) table += "</tr><tr>";
+
+  let cls = "cell-none";
+  if(menu.allergens.includes(a)){
+    let hit = guests.some(g => g.allergies?.includes(a));
+    if(hit) hasHit = true;
+    cls = hit ? "cell-hit" : "cell-have";
+  }
+
+  table += `<td class="${cls}">${a}</td>`;
+});
+
+table += "</tr></table>";
+
+const warning = hasHit
+  ? `<div class="allergy-warning">※ 食物アレルギー注意</div>`
+  : "";
+
+document.getElementById("allergenArea").innerHTML = table + warning;
+
+/* ✅ 注文処理 */
+function orderItem() {
+  let orderList = JSON.parse(localStorage.getItem('orderList') || '[]');
+
+  const orderData = {
+    num: menu.num,
+    name: menu.name,
+    price: menu.price,
+    allergen: menu.allergens.join(",")
+  };
+
+  orderList.push(orderData);
+  localStorage.setItem('orderList', JSON.stringify(orderList));
+
+
+  window.location.href = 'menu.html';
+}
+</script>
+
+</body>
+</html>
